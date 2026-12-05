@@ -20,6 +20,8 @@ def build(output_dir, enabled, url):
         page = homepage.read_text(encoding='utf-8')
         if '/webapp/manifest.webmanifest' not in page:
             page = tags + page
+        if '/webapp/login.css' not in page:
+            page = '<link rel="stylesheet" href="/webapp/login.css?v=1">' + page
         homepage.write_text(page, encoding='utf-8')
     destination = Path(output_dir) / 'report' / 'index.html'
     destination.parent.mkdir(parents=True, exist_ok=True)
