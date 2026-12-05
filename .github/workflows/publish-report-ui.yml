@@ -45,5 +45,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: pages-ui-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for uploaded artifact metadata
+        run: sleep 30
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pages-ui-${{ github.run_id }}-${{ github.run_attempt }}
