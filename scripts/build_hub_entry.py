@@ -9,6 +9,18 @@ import hashlib
 
 
 def build(output_dir, enabled, url):
+    assets = Path(__file__).resolve().parent.parent / 'webapp-assets'
+    webapp = Path(output_dir) / 'webapp'
+    webapp.mkdir(parents=True, exist_ok=True)
+    for asset in assets.iterdir():
+        shutil.copyfile(asset, webapp / asset.name)
+    tags = '<link rel="manifest" href="/webapp/manifest.webmanifest"><link rel="apple-touch-icon" href="/webapp/icon-180.png"><meta name="theme-color" content="#e60023"><meta name="apple-mobile-web-app-capable" content="yes">'
+    homepage = Path(output_dir) / 'index.html'
+    if homepage.exists():
+        page = homepage.read_text(encoding='utf-8')
+        if '/webapp/manifest.webmanifest' not in page:
+            page = tags + page
+        homepage.write_text(page, encoding='utf-8')
     destination = Path(output_dir) / 'report' / 'index.html'
     destination.parent.mkdir(parents=True, exist_ok=True)
     if enabled:
@@ -22,7 +34,7 @@ def build(output_dir, enabled, url):
             shutil.copyfile(public / asset, destination.parent / asset)
             version = hashlib.sha256((public / asset).read_bytes()).hexdigest()[:12]
             content = content.replace(f'/report/{asset}"', f'/report/{asset}?v={version}"')
-        destination.write_text(content, encoding='utf-8')
+        destination.write_text(content.replace('</head>', tags + '</head>'), encoding='utf-8')
         return
     else:
         content = '<p>活动中心暂未开放，请联系管理员。</p>'
